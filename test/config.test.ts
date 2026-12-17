@@ -43,6 +43,10 @@ describe('config', () => {
   });
 
   it('rejects invalid numbers for MAX_CASES and MAX_GAPS_PER_CASE (must be whole numbers >= 1)', () => {
+    const config = loadConfig({ MAX_CASES: '1', MAX_GAPS_PER_CASE: '1' });
+    expect(config.maxCases).toBe(1);
+    expect(config.maxGapsPerCase).toBe(1);
+
     expect(() => loadConfig({ MAX_CASES: 'abc' })).toThrow(/MAX_CASES/);
     expect(() => loadConfig({ MAX_CASES: '0' })).toThrow(/MAX_CASES/);
     expect(() => loadConfig({ MAX_CASES: '-1' })).toThrow(/MAX_CASES/);
