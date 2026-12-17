@@ -48,3 +48,25 @@ A: No. Some changes do not alter what the program does, so no test can catch the
 
 Q: Why use a fake StrykerJS in tests, and what is the risk?
 A: A fake is fast and lets us test failures such as timeouts. The risk is that it accepts wrong commands, so we also run the real tool at least once.
+
+## 3. Scout (scout.ts)
+
+**What it does:** turns the long list of gaps into a to-do list of small jobs called cases, saved in state/queue.json. On ufo it found 176 gaps from 29 commits and made 52 cases.
+
+**How it works**
+1. Check that ufo is on main with no unsaved changes, so we test the official code.
+2. Run the breaker on all of src/ and keep the gaps.
+3. Use git blame to find which commit last changed each gap's line.
+4. Put gaps from the same commit together, with at most 5 in a case. Every commit's first case goes to the front.
+5. Save the list to a temporary file, then rename it, so a crash cannot leave a half-written list.
+
+**Why save the list:** after a crash, the program continues with the same list. Building it took 2 min 46 s. Reusing it took half a second.
+
+**Mistakes we found**
+- When git blame failed, the code made up a commit id. Now it stops with an error.
+- Zero planted bugs looked the same as zero gaps. Now zero planted bugs is an error.
+- Sorting could depend on the computer's language. Now the order is always the same.
+
+**Interview question**
+Q: Why is "0 gaps" not always good news?
+A: It can mean the tests caught every planted bug, or that no bugs were planted because the tool failed. The program must tell these apart.

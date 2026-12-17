@@ -18,6 +18,8 @@ export interface Gap {
 export interface Case {
   id: string;
   commit: string;
+  commitTitle: string;
+  commitDate: string;
   gaps: Gap[];
 }
 
