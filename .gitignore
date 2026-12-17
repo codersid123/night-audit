@@ -1,0 +1,4 @@
+work/
+.env
+state/
+node_modules/
