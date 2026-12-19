@@ -21,31 +21,31 @@ function createTempGitRepo(parentDir: string, name: string): string {
 
 describe('tirion module', () => {
   describe('prepareRepo', () => {
-    it('refuses a path outside work/', async () => {
+    it('refuses a path outside night-audit-work/', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tirion-test-'));
-      const workRoot = path.join(tmpDir, 'work');
+      const workRoot = path.join(tmpDir, 'night-audit-work');
       const outsideRepo = path.join(tmpDir, 'other-dir');
       fs.mkdirSync(outsideRepo, { recursive: true });
 
-      await expect(prepareRepo(outsideRepo, 'case-1', { workRoot })).rejects.toThrow(/strictly inside work/i);
+      await expect(prepareRepo(outsideRepo, 'case-1', { workRoot })).rejects.toThrow(/strictly inside night-audit-work/i);
 
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
-    it('refuses a path like work-old', async () => {
+    it('refuses a path like night-audit-work-old', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tirion-test-'));
-      const workRoot = path.join(tmpDir, 'work');
-      const workOldRepo = path.join(tmpDir, 'work-old');
+      const workRoot = path.join(tmpDir, 'night-audit-work');
+      const workOldRepo = path.join(tmpDir, 'night-audit-work-old');
       fs.mkdirSync(workOldRepo, { recursive: true });
 
-      await expect(prepareRepo(workOldRepo, 'case-1', { workRoot })).rejects.toThrow(/strictly inside work/i);
+      await expect(prepareRepo(workOldRepo, 'case-1', { workRoot })).rejects.toThrow(/strictly inside night-audit-work/i);
 
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
     it('prepareRepo cleaning a dirty temporary repo', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tirion-test-'));
-      const workRoot = path.join(tmpDir, 'work');
+      const workRoot = path.join(tmpDir, 'night-audit-work');
       const repo = createTempGitRepo(workRoot, 'ufo');
 
       // Make repository dirty: create untracked file and modify tracked file

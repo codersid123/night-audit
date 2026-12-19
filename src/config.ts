@@ -1,4 +1,10 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(__dirname, '..');
+const defaultTargetRepoPath = path.resolve(projectRoot, '../night-audit-work/ufo');
 
 export const SECRET_NAMES = ['GITHUB_TOKEN', 'SONAR_TOKEN', 'GEMINI_API_KEY', 'DEEPSEEK_API_KEY'] as const;
 export type SecretName = typeof SECRET_NAMES[number];
@@ -49,7 +55,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     }
   }
 
-  const targetRepoPath = getEnvString(env.TARGET_REPO_PATH) ?? 'work/ufo';
+  const rawTargetRepoPath = getEnvString(env.TARGET_REPO_PATH);
+  const targetRepoPath = rawTargetRepoPath === undefined
+    ? defaultTargetRepoPath
+    : (path.isAbsolute(rawTargetRepoPath) ? rawTargetRepoPath : path.resolve(projectRoot, rawTargetRepoPath));
+
   const githubRepo = getEnvString(env.GITHUB_REPO) ?? '';
   const sonarProjectKey = getEnvString(env.SONAR_PROJECT_KEY) ?? '';
   const agentModel = getEnvString(env.AGENT_MODEL) ?? '';

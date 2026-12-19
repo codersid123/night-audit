@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadConfig, getSecret, requireSetting, SECRET_NAMES } from '../src/config.ts';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(__dirname, '..');
+const defaultTargetRepoPath = path.resolve(projectRoot, '../night-audit-work/ufo');
 
 describe('config', () => {
   it('loads default values when env is empty', () => {
     const config = loadConfig({});
-    expect(config.targetRepoPath).toBe('work/ufo');
+    expect(config.targetRepoPath).toBe(defaultTargetRepoPath);
     expect(config.maxGapsPerCase).toBe(5);
     expect(config.maxCostUsd).toBe(5);
     expect(config.maxCases).toBeUndefined();
@@ -16,14 +22,14 @@ describe('config', () => {
       GITHUB_REPO: '',
       MAX_CASES: '   ',
     });
-    expect(config.targetRepoPath).toBe('work/ufo');
+    expect(config.targetRepoPath).toBe(defaultTargetRepoPath);
     expect(config.githubRepo).toBe('');
     expect(config.maxCases).toBeUndefined();
   });
 
   it('loads provided values correctly', () => {
     const config = loadConfig({
-      TARGET_REPO_PATH: 'work/custom',
+      TARGET_REPO_PATH: '../night-audit-work/custom',
       GITHUB_REPO: 'org/repo',
       SONAR_PROJECT_KEY: 'proj1',
       AGENT_MODEL: 'model-a',
@@ -32,7 +38,7 @@ describe('config', () => {
       MAX_GAPS_PER_CASE: '3',
       MAX_COST_USD: '12.5',
     });
-    expect(config.targetRepoPath).toBe('work/custom');
+    expect(config.targetRepoPath).toBe(path.resolve(projectRoot, '../night-audit-work/custom'));
     expect(config.githubRepo).toBe('org/repo');
     expect(config.sonarProjectKey).toBe('proj1');
     expect(config.agentModel).toBe('model-a');

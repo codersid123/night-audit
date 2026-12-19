@@ -9,7 +9,7 @@ const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
-const defaultWorkRoot = path.join(projectRoot, 'work');
+const defaultWorkRoot = path.resolve(projectRoot, '../night-audit-work');
 const defaultJobDir = path.join(projectRoot, 'state', 'jobs');
 
 export interface TirionRunResult {
@@ -34,7 +34,7 @@ export async function prepareRepo(repoPath: string, caseId: string, options?: { 
   const rel = path.relative(workRoot, resolvedRepoPath);
 
   if (rel === '' || rel === '.' || rel.startsWith('..') || path.isAbsolute(rel)) {
-    throw new Error(`Repo path ${repoPath} must be strictly inside work/ directory (${workRoot})`);
+    throw new Error(`Repo path ${repoPath} must be strictly inside night-audit-work directory (${workRoot})`);
   }
 
   if (!fs.existsSync(resolvedRepoPath) || !fs.existsSync(path.join(resolvedRepoPath, '.git'))) {
