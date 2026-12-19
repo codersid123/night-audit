@@ -110,6 +110,39 @@ describe('tirion module', () => {
 
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
+
+    it('includes analyst ideas under Hints from the analyst when provided', () => {
+      const c: Case = {
+        id: 'my-case-hints',
+        commit: 'abc1234',
+        commitTitle: 'Fix bug',
+        commitDate: '2025-01-01',
+        gaps: [
+          {
+            file: 'src/a.ts',
+            start: { line: 10, column: 1 },
+            end: { line: 12, column: 5 },
+            mutatorName: 'BinaryOperator',
+            replacement: '-',
+            originalCode: '+',
+            status: 'Survived',
+          },
+        ],
+      };
+
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tirion-test-'));
+      const analystIdeas = [
+        { gap: 0, risk: 'high' as const, input: 'foo', originalResult: 'a', changedResult: 'b', why: 'changes output' }
+      ];
+      const jobPath = writeJob(c, tmpDir, [], analystIdeas);
+      const content = fs.readFileSync(jobPath, 'utf-8');
+
+      expect(content).toContain('Hints from the analyst. They may be wrong. The judge will check your test.');
+      expect(content).toContain('Gap 0');
+      expect(content).toContain('changes output');
+
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    });
   });
 
   describe('runTirion', () => {

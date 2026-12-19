@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import type { Case } from './types.ts';
+import type { AnalystKeepItem } from './agents.ts';
 import { prepareRepo } from './repo.ts';
 
 const execFileAsync = promisify(execFile);
@@ -32,16 +33,40 @@ export interface RunTirionOptions {
 
 export function writeJob(
   c: Case,
-  jobDirOrFeedback: string | string[] = defaultJobDir,
-  feedbackArg?: string[]
+  jobDirOrOptionsOrFeedback?: string | string[] | AnalystKeepItem[] | { jobDir?: string; feedback?: string[]; analystIdeas?: (AnalystKeepItem | string)[] },
+  feedbackOrIdeas?: string[] | AnalystKeepItem[],
+  analystIdeasArg?: (AnalystKeepItem | string)[]
 ): string {
   let jobDir = defaultJobDir;
-  let feedback: string[] | undefined = feedbackArg;
+  let feedback: string[] | undefined = undefined;
+  let analystIdeas: (AnalystKeepItem | string)[] | undefined = undefined;
 
-  if (typeof jobDirOrFeedback === 'string') {
-    jobDir = jobDirOrFeedback;
-  } else if (Array.isArray(jobDirOrFeedback)) {
-    feedback = jobDirOrFeedback;
+  if (typeof jobDirOrOptionsOrFeedback === 'string') {
+    jobDir = jobDirOrOptionsOrFeedback;
+    if (Array.isArray(feedbackOrIdeas)) {
+      if (feedbackOrIdeas.length > 0 && typeof feedbackOrIdeas[0] === 'object' && feedbackOrIdeas[0] !== null && 'input' in feedbackOrIdeas[0]) {
+        analystIdeas = feedbackOrIdeas as AnalystKeepItem[];
+      } else {
+        feedback = feedbackOrIdeas as string[];
+      }
+    }
+    if (Array.isArray(analystIdeasArg)) {
+      analystIdeas = analystIdeasArg;
+    }
+  } else if (Array.isArray(jobDirOrOptionsOrFeedback)) {
+    if (jobDirOrOptionsOrFeedback.length > 0 && typeof jobDirOrOptionsOrFeedback[0] === 'object' && jobDirOrOptionsOrFeedback[0] !== null && 'input' in jobDirOrOptionsOrFeedback[0]) {
+      analystIdeas = jobDirOrOptionsOrFeedback as AnalystKeepItem[];
+    } else {
+      feedback = jobDirOrOptionsOrFeedback as string[];
+    }
+    if (Array.isArray(feedbackOrIdeas)) {
+      analystIdeas = feedbackOrIdeas;
+    }
+  } else if (jobDirOrOptionsOrFeedback && typeof jobDirOrOptionsOrFeedback === 'object') {
+    const opts = jobDirOrOptionsOrFeedback as any;
+    if (opts.jobDir) jobDir = opts.jobDir;
+    if (opts.feedback) feedback = opts.feedback;
+    if (opts.analystIdeas) analystIdeas = opts.analystIdeas;
   }
 
   const resolvedJobDir = path.resolve(jobDir);
@@ -66,6 +91,18 @@ export function writeJob(
     lines.push(`  Mutator: ${gap.mutatorName}`);
     lines.push(`  Original Code: ${gap.originalCode}`);
     lines.push(`  Replacement: ${gap.replacement}`);
+  }
+
+  if (analystIdeas && analystIdeas.length > 0) {
+    lines.push('');
+    lines.push('Hints from the analyst. They may be wrong. The judge will check your test.');
+    for (const idea of analystIdeas) {
+      if (typeof idea === 'string') {
+        lines.push(`- ${idea}`);
+      } else {
+        lines.push(`- Gap ${idea.gap} (risk: ${idea.risk}): input: ${idea.input}, original: ${idea.originalResult}, changed: ${idea.changedResult}, why: ${idea.why}`);
+      }
+    }
   }
 
   if (feedback && feedback.length > 0) {
