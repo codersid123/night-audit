@@ -1,6 +1,5 @@
 # Night Audit: learning notes
 
-Reference notes for each module. Written with Claude's help.
 
 ## 1. Project base (config.ts, log.ts, types.ts)
 
