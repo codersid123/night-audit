@@ -30,7 +30,20 @@ export interface RunTirionOptions {
   env?: Record<string, string | undefined>;
 }
 
-export function writeJob(c: Case, jobDir: string = defaultJobDir): string {
+export function writeJob(
+  c: Case,
+  jobDirOrFeedback: string | string[] = defaultJobDir,
+  feedbackArg?: string[]
+): string {
+  let jobDir = defaultJobDir;
+  let feedback: string[] | undefined = feedbackArg;
+
+  if (typeof jobDirOrFeedback === 'string') {
+    jobDir = jobDirOrFeedback;
+  } else if (Array.isArray(jobDirOrFeedback)) {
+    feedback = jobDirOrFeedback;
+  }
+
   const resolvedJobDir = path.resolve(jobDir);
   fs.mkdirSync(resolvedJobDir, { recursive: true });
   const filePath = path.join(resolvedJobDir, `${c.id}.md`);
@@ -53,6 +66,15 @@ export function writeJob(c: Case, jobDir: string = defaultJobDir): string {
     lines.push(`  Mutator: ${gap.mutatorName}`);
     lines.push(`  Original Code: ${gap.originalCode}`);
     lines.push(`  Replacement: ${gap.replacement}`);
+  }
+
+  if (feedback && feedback.length > 0) {
+    lines.push('');
+    lines.push('A previous attempt failed. The judge found:');
+    for (const fbLine of feedback) {
+      lines.push(fbLine);
+    }
+    lines.push('Find inputs where the original code and the replacement give different results. Change only the test file.');
   }
 
   const content = lines.join('\n') + '\n';
